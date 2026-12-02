@@ -1,0 +1,20 @@
+# 活性炭采集分析平台 (ac_platform) 运行依赖
+# 已在 Python 3.13.9 + Windows 上验证通过（pytest 37/37）
+#
+# 重要：虚拟环境必须放在"纯英文路径"下。
+# PyQt5/Qt5 无法从含中文的路径加载 Qt 插件（QApplication 会直接崩溃），
+# 因此本环境放在 C:\Users\Wei\.venvs\ac_platform，而不是中文命名的项目目录内。
+#
+# 重建方式：
+#   py -3.13 -m venv C:\Users\Wei\.venvs\ac_platform
+#   C:\Users\Wei\.venvs\ac_platform\Scripts\python.exe -m pip install -r requirements.txt
+
+PyQt5==5.15.11
+PyQt5-Qt5==5.15.2
+pyserial==3.5
+numpy==2.5.3
+pyqtgraph==0.14.0
+matplotlib==3.11.2
+
+# 仅测试用（python -m pytest tests/ -q）
+pytest==9.1.1

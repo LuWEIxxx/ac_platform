@@ -1,0 +1,156 @@
+{
+  "schema_version": "1.0",
+  "status": "methodology_reproducible_prediction_model_not_yet_production_validated",
+  "versions": {
+    "calibration": "geometry-v1-offset769-no-deformation",
+    "cleaning": "cleaning-v1-forward-drop-spike-3sigma-ma5",
+    "features": "fingerprint-v1-rho20-rho50-rho80-veff-plateau"
+  },
+  "acquisition": {
+    "recommended_sampling_interval_ms": 100,
+    "recommended_motor_speed_mm_s": 0.5,
+    "analysis_weight_max_g": 8500.0,
+    "experiment_stop_reference_g": 9000.0
+  },
+  "raw_csv": {
+    "legacy_encoding": "gbk",
+    "metadata_row_index": 0,
+    "header_row_index": 1,
+    "columns": [
+      "timestamp",
+      "resistance_ohm",
+      "weight_g",
+      "distance_raw",
+      "density_raw",
+      "conductivity_raw",
+      "temperature_c",
+      "humidity_rh"
+    ],
+    "filename_pattern": "{iodine}-{mass_level}-{rep}.csv"
+  },
+  "geometry": {
+    "distance_offset": 769.0,
+    "distance_offset_components": [598.0, 171.0],
+    "container_radius_internal": 12.5,
+    "electrode_radius_internal": 1.25,
+    "electrode_radius_m": 0.0125,
+    "pi_legacy": 3.1415,
+    "gravity_m_s2": 9.80665,
+    "deformation_correction": 0.0,
+    "density_formula": "effective_mass_g / (((distance_raw - 769) / 10) * 12.5^2 * 3.1415) * 1000",
+    "conductivity_formula": "(((distance_raw - 769) / 10) / 10) / (resistance_ohm * 1.25^2 * 3.1415)",
+    "pressure_pi": "standard_library_math_pi",
+    "pressure_mpa_formula": "((weight_g / 1000) * 9.80665) / (math.pi * 0.0125^2) / 1000000"
+  },
+  "cleaning": {
+    "minimum_numeric_points": 20,
+    "max_weight_index_normal_fraction": [0.3, 0.98],
+    "fallback_max_weight_fraction": 0.9,
+    "fallback_search_second_half_only": true,
+    "unloading_drop_g": 100.0,
+    "unloading_arm_g": 200.0,
+    "weight_max_g": 8500.0,
+    "isolated_resistance_spike_ohm": 200.0,
+    "require_spike_difference_on_both_sides": true,
+    "positive_density_required": true,
+    "positive_conductivity_required": true,
+    "moving_average_window": 5,
+    "moving_average_centered": true,
+    "moving_average_edges": "shortened_window",
+    "residual_sigma_limit": 3.0,
+    "residual_stdev": "sample_n_minus_1"
+  },
+  "features": {
+    "plateau_tail_fraction": 0.2,
+    "plateau_tail_length_rounding": "ceil",
+    "plateau_aggregator": "median",
+    "conductivity_normalization": "min_max_per_run",
+    "crossing_thresholds": [0.2, 0.5, 0.8],
+    "crossing_rule": "first_upward_crossing_in_acquisition_order",
+    "crossing_interpolation": "linear",
+    "relative_density_formula": "(rho_threshold_abs-rho_min)/(rho_max-rho_min)",
+    "v_20_80_formula": "0.6/(rho_80_rel-rho_20_rel)",
+    "effective_pressure_mpa": [0.05, 0.15],
+    "minimum_effective_fit_points": 10,
+    "effective_fit": "ordinary_least_squares_with_intercept",
+    "same_density_targets": [0.445, 0.45, 0.455, 0.46],
+    "same_density_duplicate_handling": "mean_then_sort",
+    "same_density_out_of_range": null
+  },
+  "mass_correction": {
+    "reference_mass_g": 30.0,
+    "fit_input": "mean_plateau_per_distinct_mass_level",
+    "minimum_distinct_mass_points_to_fit": 2,
+    "minimum_distinct_mass_points_to_validate": 3,
+    "linear_model": "sigma=a+b*m",
+    "linear_correction": "sigma_corr=sigma_measured-b*(m-30)",
+    "power_model": "sigma=a*m^b",
+    "power_correction": "sigma_corr=sigma_measured*(30/m)^b",
+    "power_r2_space": "log_log",
+    "select_power_if_r2_advantage_gt": 0.02
+  },
+  "audit": {
+    "curve_range_outlier_min_group_size": 3,
+    "curve_range_outlier_limit": "max(3*median_span, median_span+4*MAD)",
+    "minimum_mass_levels_for_validated_correction": 3,
+    "recommended_plateau_cv_warning_percent": 10.0,
+    "audit_flags_do_not_automatically_delete_runs": true
+  },
+  "known_mass_overrides": [
+    {
+      "scope": "recheck_800_medium",
+      "effective_mass_g": 27.6,
+      "reason": "confirmed experiment record; one source metadata value was 24.7 g"
+    },
+    {
+      "scope": "coconut_saturated",
+      "effective_mass_g": 36.7,
+      "reason": "confirmed experiment record; source metadata remained 31.7 g"
+    }
+  ],
+  "prediction": {
+    "current_status": "provisional_rho50_research_screening_only",
+    "material_domain_required": true,
+    "particle_size_domain_check_required": true,
+    "uncertainty_interval_required": true,
+    "model_version_required": true,
+    "out_of_domain_must_not_return_numeric_prediction": true,
+    "default_disclaimer_zh": "该结果基于压实导电响应指纹，用于辅助筛选，不替代标准碘值检测。",
+    "provisional_estimator": {
+      "enabled": true,
+      "model_version": "provisional-rho50-ols-v1",
+      "result_type": "research_screening",
+      "confidence": "low",
+      "material_domain": "columnar_carbon",
+      "experimental_protocol": "baseline_medium_mass_protocol",
+      "effective_mass_range_g": [24.4, 27.6],
+      "minimum_valid_replicates": 3,
+      "input_feature": "rho_50_group_mean",
+      "input_domain": [0.15622921214773197, 0.2601823204376841],
+      "formula": "iodine_raw = 1355.6444841078442 - 1980.1013412646691 * rho_50_group_mean",
+      "intercept": 1355.6444841078442,
+      "coefficient_rho_50": -1980.1013412646691,
+      "display_rounding_step": 10,
+      "output_domain": [800, 1100],
+      "model_r2": 0.43289335921718053,
+      "in_sample_rmse": 84.19520776021189,
+      "loocv_mae": 176.87420986816986,
+      "loocv_rmse": 199.8327476788758,
+      "measurement_uncertainty": "abs(coefficient_rho_50) * rho_50_group_sd / sqrt(n_valid)",
+      "combined_uncertainty": "sqrt(loocv_rmse^2 + measurement_uncertainty^2)",
+      "interval_95": "clip(iodine_raw +/- 1.96*combined_uncertainty, 800, 1100)",
+      "screening_band": "clip(iodine_raw +/- 200, 800, 1100)",
+      "calibration_groups": [
+        {"iodine": 800, "source": "recheck_800_medium", "n": 3, "rho_50_mean": 0.20753936718859445, "rho_50_sd": 0.05827244745912021},
+        {"iodine": 900, "source": "existing_baseline_medium", "n": 3, "rho_50_mean": 0.2601823204376841, "rho_50_sd": 0.10682683552961306},
+        {"iodine": 1000, "source": "existing_baseline_medium", "n": 3, "rho_50_mean": 0.19549096545651037, "rho_50_sd": 0.11290662044259257},
+        {"iodine": 1100, "source": "existing_baseline_medium", "n": 3, "rho_50_mean": 0.15622921214773197, "rho_50_sd": 0.07244392827509709}
+      ],
+      "excluded_from_calibration": [
+        "1050_not_present_in_existing_replacement_candidate_trend",
+        "2mm_independent_batch_not_yet_generalizable",
+        "coconut_shell_material_domain"
+      ]
+    }
+  }
+}

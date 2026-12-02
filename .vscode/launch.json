@@ -1,0 +1,23 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "ac_platform: 启动 GUI (main.py)",
+      "type": "python",
+      "request": "launch",
+      "program": "${workspaceFolder}/main.py",
+      "cwd": "${workspaceFolder}",
+      "console": "integratedTerminal",
+      "env": { "PYTHONUNBUFFERED": "1" }
+    },
+    {
+      "name": "ac_platform: 跑全部测试 (pytest)",
+      "type": "python",
+      "request": "launch",
+      "module": "pytest",
+      "cwd": "${workspaceFolder}",
+      "args": ["tests/", "-q"],
+      "console": "integratedTerminal"
+    }
+  ]
+}
